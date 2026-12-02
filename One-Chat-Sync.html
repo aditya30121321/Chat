@@ -1,0 +1,875 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Chat</title>
+<style>
+:root{--bg:#faf9f5;--side:#f0eee6;--card:#ffffff;--card2:#f5f4ee;--ink:#1f1e1d;--mute:#73726c;--line:#e4e1d6;--acc:#c6613f;--acc2:#d97757;--ok:#2f9e6e;--warn:#d98a1f;--bad:#c9443f;--user:#efece2;--shadow:0 2px 14px #3d3a2e14;--serif:Georgia,"Times New Roman",serif}
+body.dark{--bg:#262624;--side:#1f1e1d;--card:#30302e;--card2:#3a3a37;--ink:#faf9f5;--mute:#a8a69d;--line:#42413d;--acc:#d97757;--acc2:#e08a6a;--user:#3a3a37;--shadow:0 2px 16px #0006}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;overflow:hidden}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;transition:.12s}
+button:hover{background:var(--card2)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}button.pri:hover{background:var(--acc2)}
+button.ghost{background:transparent;border-color:transparent}button.ghost:hover{background:var(--card2)}
+input,select,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+a{color:var(--acc)}
+#side{width:280px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;z-index:5}
+.brand{padding:18px 18px 6px;font-family:var(--serif);font-size:1.45rem;display:flex;gap:8px;align-items:center}.brand .spark{color:var(--acc)}
+.sbnav{padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.newbtn{display:flex;align-items:center;gap:8px;background:var(--card);border-color:var(--line);font-weight:600;padding:9px 12px;color:var(--acc)}
+#search{background:transparent;border-color:transparent;padding:7px 10px}#search:focus{background:var(--card)}
+#list{flex:1;overflow:auto;padding:0 8px 8px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 4px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.mini{padding:0 8px;line-height:20px;font-size:1rem;border-radius:7px}
+.chat,.proj{display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:9px;cursor:pointer;color:var(--ink)}
+.chat:hover,.proj:hover{background:#0000000a}body.dark .chat:hover,body.dark .proj:hover{background:#ffffff10}
+.chat.on{background:var(--card2)}.proj small{color:var(--mute)}
+.chat span,.proj span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat i,.proj i{font-style:normal;opacity:0;padding:0 6px;border-radius:6px}.chat:hover i,.proj:hover i{opacity:.8}.chat i:hover,.proj i:hover{background:#00000012}
+.sbfoot{padding:10px;border-top:1px solid var(--line)}
+.acct{display:flex;gap:10px;align-items:center;width:100%;background:transparent;border-color:transparent;text-align:left;padding:8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.acctt{display:flex;flex-direction:column;min-width:0}.acctt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acctt small{color:var(--mute)}
+.menu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;z-index:40;min-width:190px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 12px;border-radius:8px}.menu button:hover{background:var(--card2)}.menu .danger{color:var(--bad)}
+#acctMenu{left:12px;bottom:72px;width:256px}
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+#top{display:flex;gap:8px;align-items:center;padding:10px 18px;flex-wrap:wrap}
+#ctitle{font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+#menu{display:none}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute);padding:4px 10px;border:1px solid var(--line);border-radius:99px;cursor:pointer;background:var(--card)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.busy{background:var(--warn);animation:pulse 1s infinite}.dot.none{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+#msgs{flex:1;overflow:auto;padding:10px 18px 24px}
+.row{max-width:760px;margin:0 auto 22px;display:flex;gap:12px}
+.row.user{justify-content:flex-end}
+.av{color:var(--acc);font-size:1.4rem;line-height:1.3;flex-shrink:0;width:24px;text-align:center}
+.mc{min-width:0;max-width:100%}
+.bub{overflow-wrap:anywhere}
+.row.user .bub{background:var(--user);padding:10px 16px;border-radius:18px;max-width:560px}
+.row.ai .bub{font-family:var(--serif);font-size:1.04rem;line-height:1.7}
+.row.err .bub{border-left:3px solid var(--bad);padding-left:12px}
+.bub p{margin:.3em 0}.bub h4{margin:.9em 0 .2em;font-family:system-ui}.bub ul,.bub ol{margin:.3em 0;padding-left:1.4em}.gap{height:.4em}
+.bub pre{position:relative;background:#1f1e1d;color:#f1efe6;padding:14px;border-radius:12px;overflow:auto;margin:.7em 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+.bub code{background:#0000000d;padding:1px 5px;border-radius:5px;font-size:.88em;font-family:ui-monospace,Menlo,Consolas,monospace}body.dark .bub code{background:#ffffff14}.bub pre code{background:none;padding:0}
+.cp{position:absolute;top:8px;right:8px;font-size:.7rem;padding:2px 8px;background:#ffffff18;color:#fff;border:0}
+.acts{display:flex;gap:6px;align-items:center;margin:4px 0 0;opacity:.55}.row:hover .acts{opacity:1}
+.acts button{font-size:.72rem;padding:2px 9px;background:transparent;border-color:transparent;color:var(--mute)}.acts button:hover{background:var(--card2)}
+.mdl{font-size:.74rem;color:var(--mute)}
+.note{color:var(--mute);font-size:.85rem;margin-top:6px;font-family:system-ui}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:4px;animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+#empty{max-width:640px;margin:12vh auto 0;text-align:center}
+#empty h1{font-family:var(--serif);font-weight:400;font-size:2.4rem;margin:.1em 0}.bigspark{font-size:2.6rem;color:var(--acc)}
+#empty p{color:var(--mute)}.chipbtn{margin:5px;border-radius:99px;font-size:.88rem}
+#bar{padding:6px 18px 12px}
+.comp{max-width:760px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:var(--shadow)}
+.comp:focus-within{border-color:var(--acc)}
+#txt{resize:none;max-height:200px;border:0;background:transparent;padding:6px 6px;display:block}
+.crow{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:4px}
+.crow select{width:auto;max-width:210px;border-color:transparent;background:transparent;color:var(--mute);padding:5px 6px;font-size:.85rem;cursor:pointer}.crow select:hover{background:var(--card2)}
+#send{width:36px;height:36px;border-radius:50%;padding:0;font-size:1.1rem}
+.foot{text-align:center;font-size:.72rem;color:var(--mute);margin-top:8px}
+.overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:0;width:100%;max-width:720px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.box.small{max-width:600px;padding:20px;overflow:auto}
+.tabs{display:flex;gap:4px;padding:14px 16px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabbtn{border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--mute)}.tabbtn.on{color:var(--ink);border-bottom-color:var(--acc)}
+.tabp{padding:8px 20px;overflow:auto;flex:1}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.box label{display:block;margin:12px 0 4px;color:var(--mute);font-size:.84rem}
+.box label.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}.box label.chk input{width:auto}
+.lrow{display:grid;grid-template-columns:100px 120px 1fr;gap:8px;align-items:center;margin-top:6px}
+.hint{font-size:.78rem;color:var(--mute)}
+pre.sql{background:#1f1e1d;color:#f1efe6;padding:10px;border-radius:10px;overflow:auto;font-size:.75rem;max-height:200px}
+#bars{padding:4px 0;font-size:.78rem;color:var(--mute)}
+.tot{display:flex;align-items:center;gap:10px}.tot span{white-space:nowrap}
+.mb{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;flex:1;min-width:40px}.mb div{height:100%;border-radius:99px;transition:width .4s}
+.chips{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}.chip{min-width:110px}
+.mbtn{margin:3px 4px 3px 0;font-size:.82rem;padding:5px 10px}.mbtn.sel{border-color:var(--acc);background:var(--card2)}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;display:none;z-index:60;box-shadow:var(--shadow);max-width:90vw}
+@media(max-width:780px){#side{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);transition:.2s}#side.open{transform:none;box-shadow:var(--shadow)}#menu{display:inline-block}.crow select{max-width:130px}.lrow{grid-template-columns:1fr}}
+</style></head><body>
+<aside id="side">
+ <div class="brand"><span class="spark">&#10042;</span>One Chat</div>
+ <div class="sbnav"><button class="newbtn" id="newChat">&#65291; New chat</button><input id="search" placeholder="Search chats"></div>
+ <div id="list"></div>
+ <div class="sbfoot"><button class="acct" id="acct"><span class="avatar" id="avatar">&#9786;</span><span class="acctt"><b id="acctName">Sign in</b><small id="acctSub">Local only</small></span></button></div>
+</aside>
+<div class="menu" id="acctMenu">
+ <button id="setBtn">Settings</button>
+ <button id="acctSettings">Account &amp; sync</button>
+ <button id="usageBtn">Usage &amp; limits</button>
+ <button id="modelsBtn">Working models</button>
+ <button id="theme">Light / dark</button>
+ <button id="exportBtn">Export chats</button>
+ <button id="importBtn">Import chats</button>
+ <button id="syncBtn" style="display:none">Sync now</button>
+ <button id="signoutBtn" class="danger" style="display:none">Sign out</button>
+</div>
+<div class="menu" id="ctx"></div>
+<main>
+ <div id="top">
+  <button id="menu" class="ghost">&#9776;</button>
+  <span id="ctitle">New chat</span>
+  <span class="sp"></span>
+  <span class="pill" id="sync" title="Account and sync">&#9729; Local only</span>
+  <span class="pill" id="status" title="Which models work"><span class="dot none" id="dot"></span><span id="stxt">Not set up</span></span>
+  <button id="recheck" class="ghost" title="Test which models work right now">&#8635;</button>
+ </div>
+ <div id="msgs"></div>
+ <div id="bar"><div class="comp">
+  <textarea id="txt" rows="1" placeholder="How can I help you today?"></textarea>
+  <div class="crow">
+   <select id="model" title="Model"></select>
+   <select id="think" title="Thinking level"><option value="auto">Thinking: Auto</option><option value="off">Thinking: Off</option><option value="low">Thinking: Low</option><option value="medium">Thinking: Medium</option><option value="high">Thinking: High</option></select>
+   <button class="pri" id="send">&#8593;</button>
+  </div></div>
+  <div class="foot">Models can make mistakes. Check important information.</div>
+ </div>
+</main>
+<div class="overlay" id="modal"><div class="box">
+ <div class="tabs"><button class="tabbtn on" data-t="general">General</button><button class="tabbtn" data-t="models">Models &amp; keys</button><button class="tabbtn" data-t="usage">Usage &amp; limits</button><button class="tabbtn" data-t="account">Account</button></div>
+ <div class="tabp" data-t="general">
+  <label>Instructions for every chat (system prompt)</label><textarea id="sys" rows="3" placeholder="Optional"></textarea>
+  <label class="chk"><input type="checkbox" id="concise"> Ask for concise answers (saves tokens)</label>
+  <label>Summarize older messages after this many tokens (0 = never)</label><input id="budget" type="number" min="0">
+  <label>Max reply length in tokens (0 = provider default)</label><input id="maxout" type="number" min="0">
+ </div>
+ <div class="tabp" data-t="models" style="display:none">
+  <p class="hint">Keys stay in this browser and are sent only to their own provider. Sign in under Account to sync them (encrypted) across devices.</p>
+  <div id="keys"></div>
+  <label class="chk"><input type="checkbox" id="ollamaOn"> Ollama is running on this computer (free, unlimited)</label>
+  <label class="chk"><input type="checkbox" id="autoswitch"> Switch to another working model when one fails or runs out</label>
+  <label class="chk"><input type="checkbox" id="freeOnly"> Free providers only</label>
+ </div>
+ <div class="tabp" data-t="usage" style="display:none">
+  <div id="bars"></div>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="autoCaps"> Set token caps automatically</label>
+  <p class="hint">Auto caps use the typical size of each provider's plan, live limit data when a provider sends it, and the exact point where a provider actually cut you off (learned and remembered). Your real balance is on each provider's dashboard.</p>
+  <div id="limits"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button id="resetUse">Reset today's usage &amp; unpause</button><button id="resetLearned">Clear learned caps</button></div>
+ </div>
+ <div class="tabp" data-t="account" style="display:none"><div id="acctBody"></div></div>
+ <div class="mfoot"><button id="closeSet" class="pri">Done</button></div>
+</div></div>
+<div class="overlay" id="fmodal"><div class="box small">
+ <h3 style="margin-top:0">Working models</h3><p class="hint">Only models that answered a tiny test request are listed. Click one to use it.</p>
+ <div id="fmlist"></div>
+ <div style="margin-top:14px;display:flex;gap:8px;justify-content:space-between"><button id="refreshAll">Test again</button><button id="closeF" class="pri">Close</button></div>
+</div></div>
+<div id="toast"></div>
+<input type="file" id="file" accept=".json" style="display:none">
+<script>
+
+
+// ================= Providers =================
+const OR_URL="https://openrouter.ai/api/v1/chat/completions";
+const PROVIDERS={
+ ollama:{label:"Ollama (local)",type:"openai",key:false,free:true,url:"http://localhost:11434/v1/chat/completions",fast:"llama3.2",strong:"qwen2.5",models:[],get:"https://ollama.com"},
+ groq:{label:"Groq",type:"openai",key:true,free:true,url:"https://api.groq.com/openai/v1/chat/completions",fast:"llama-3.1-8b-instant",strong:"llama-3.3-70b-versatile",models:["llama-3.1-8b-instant","llama-3.3-70b-versatile"],get:"https://console.groq.com/keys"},
+ cerebras:{label:"Cerebras",type:"openai",key:true,free:true,url:"https://api.cerebras.ai/v1/chat/completions",fast:"llama3.1-8b",strong:"llama-3.3-70b",models:["llama3.1-8b","llama-3.3-70b"],get:"https://cloud.cerebras.ai"},
+ gemini:{label:"Google",type:"gemini",key:true,free:true,fast:"gemini-flash-latest",strong:"gemini-pro-latest",models:["gemini-flash-latest","gemini-pro-latest"],get:"https://aistudio.google.com/apikey"},
+ openrouter:{label:"OpenRouter",type:"openai",key:true,free:true,usage:true,url:OR_URL,fast:"meta-llama/llama-3.3-70b-instruct:free",strong:"deepseek/deepseek-chat-v3-0324:free",models:[],get:"https://openrouter.ai/keys"},
+ mistral:{label:"Mistral",type:"openai",key:true,free:true,url:"https://api.mistral.ai/v1/chat/completions",fast:"mistral-small-latest",strong:"mistral-large-latest",models:["mistral-small-latest","mistral-large-latest"],get:"https://console.mistral.ai/api-keys"},
+ deepseek:{label:"DeepSeek",type:"openai",key:true,free:false,url:"https://api.deepseek.com/chat/completions",fast:"deepseek-chat",strong:"deepseek-reasoner",models:["deepseek-chat","deepseek-reasoner"],get:"https://platform.deepseek.com/api_keys"},
+ openai:{label:"OpenAI",type:"openai",key:true,free:false,usage:true,url:"https://api.openai.com/v1/chat/completions",fast:"gpt-4o-mini",strong:"gpt-4o",models:["gpt-4o-mini","gpt-4o"],get:"https://platform.openai.com/api-keys"},
+ anthropic:{label:"Anthropic",type:"anthropic",key:true,free:false,url:"https://api.anthropic.com/v1/messages",fast:"claude-3-5-haiku-latest",strong:"claude-3-5-sonnet-latest",models:["claude-3-5-haiku-latest","claude-3-5-sonnet-latest"],get:"https://console.anthropic.com/settings/keys"}
+};
+const ORDER=["ollama","groq","cerebras","gemini","openrouter","mistral","deepseek","openai","anthropic"]; // cheapest/fastest first
+const bearer=k=>({Authorization:"Bearer "+k});
+const ids=(d,bad)=>(d.data||[]).map(m=>m.id).filter(id=>!bad.test(id));
+const DISC={
+ gemini:{url:k=>"https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key="+encodeURIComponent(k),hdr:()=>({}),parse:d=>(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")).filter(id=>/^gemini-/.test(id)&&!/embed|tts|image|live|audio|robotics|computer|learnlm|exp|vision|thinking-exp/.test(id))},
+ groq:{url:()=>"https://api.groq.com/openai/v1/models",hdr:bearer,parse:d=>ids(d,/whisper|guard|tts|playai|orpheus|embed|safeguard/)},
+ cerebras:{url:()=>"https://api.cerebras.ai/v1/models",hdr:bearer,parse:d=>ids(d,/embed/)},
+ mistral:{url:()=>"https://api.mistral.ai/v1/models",hdr:bearer,parse:d=>ids(d,/embed|moderation|ocr|voxtral|transcribe/)},
+ openai:{url:()=>"https://api.openai.com/v1/models",hdr:bearer,parse:d=>ids(d,/embed|tts|audio|image|realtime|transcribe|search|instruct|moderation|dall|whisper|davinci|babbage|codex/).filter(id=>/^(gpt-|o\d)/.test(id))},
+ anthropic:{url:()=>"https://api.anthropic.com/v1/models?limit=50",hdr:k=>({"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}),parse:d=>ids(d,/^$/)},
+ deepseek:{url:()=>"https://api.deepseek.com/models",hdr:bearer,parse:d=>ids(d,/^$/)},
+ ollama:{url:()=>"http://localhost:11434/api/tags",hdr:()=>({}),parse:d=>(d.models||[]).map(m=>m.name).filter(n=>!/embed/.test(n))}
+};
+const KEY_PROV=ORDER.filter(k=>PROVIDERS[k].key);
+
+// ================= State =================
+const LS="onechat.v3";
+function load(){
+ let s=null,mig=false;
+ for(const k of ["onechat.v3","onechat.v2","onechat.v1"]){try{s=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}if(s){mig=k!=="onechat.v3";break;}}
+ s=s||{};if(mig){s={chats:s.chats||[],cur:s.cur||null,keys:s.keys||{},sys:s.sys||"",limits:s.limits||{},use:s.use||{}};}
+ return Object.assign({chats:[],cur:null,keys:{},sys:"",sel:"auto",think:"auto",budget:6000,maxout:1024,concise:true,total:{i:0,o:0},limits:{},use:{},cool:{},freeOnly:false,autoswitch:true,disc:{},discAt:{},ok:{},keyBad:{},theme:"light",autoCaps:true,learned:{},hdr:{},projects:[],tomb:{},collapsed:{},sb:null,sess:null,setU:0,setS:0,syncSince:0,tombS:0,keysS:0,remoteKeys:null,orKey:null},s);
+}
+let S=load();
+function sig(c){const l=c.msgs&&c.msgs[c.msgs.length-1];return [c.title,(c.msgs||[]).length,l?l.content.length:0,c.star?1:0,c.project||"",(c.summary||"").length,(c.msgs||[]).filter(m=>m.folded).length].join("|");}
+function save(){
+ for(const c of S.chats){const g=sig(c);if(c._g!==g){c.u=Date.now();c._g=g;}}
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ if(S.sess&&typeof schedulePush==="function")schedulePush();
+}
+const touchSettings=()=>{S.setU=Date.now();};
+const applyTheme=()=>document.body.classList.toggle("dark",S.theme==="dark");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const escA=s=>esc(s).replace(/"/g,"&quot;");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const est=s=>Math.ceil((s||"").length/4);
+const chat=()=>S.chats.find(c=>c.id===S.cur);
+let abort=null,checking=false;
+function toast(t,ms){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||3500);}
+window.addEventListener("error",e=>toast("Script error: "+e.message,8000));
+window.addEventListener("unhandledrejection",e=>toast("Error: "+((e.reason&&e.reason.message)||e.reason),8000));
+
+// ================= Friendly names =================
+function nice(id){
+ const free=/:free$/.test(id);
+ let s=String(id).replace(/:free$/,"").replace(/:latest$/,"").split("/").pop().replace(/-latest$/,"").replace(/-(\d{4}-\d{2}-\d{2}|\d{8}|\d{4})$/,"");
+ s=s.replace(/(\d)-(\d)(?=-|$)/g,"$1.$2").replace(/^([a-z]+)(\d)/,"$1-$2").replace(/:/g,"-");
+ const W={gpt:"GPT",oss:"OSS",llama:"Llama",deepseek:"DeepSeek",qwen:"Qwen",gemini:"Gemini",claude:"Claude",mistral:"Mistral",gemma:"Gemma",r1:"R1",v3:"V3",ai:"AI",glm:"GLM",it:"",instruct:"Instruct",versatile:"Versatile",instant:"Instant"};
+ const w=s.split(/[-_ ]+/).filter(Boolean).map(x=>W[x]!==undefined?W[x]:(/^\d/.test(x)?x:x[0].toUpperCase()+x.slice(1)));
+ return w.filter(Boolean).join(" ")+(free?" (free)":"");
+}
+const provOf=k=>PROVIDERS[k].label;
+
+// ================= Health, limits =================
+const today=()=>new Date().toISOString().slice(0,10);
+const endOfDay=()=>{const d=new Date();d.setHours(24,0,0,0);return d.getTime();};
+function useOf(k){let u=S.use[k];if(!u||u.d!==today())u=S.use[k]={d:today(),i:0,o:0};return u;}
+const usedTokens=k=>{const u=useOf(k);return u.i+u.o;};
+const CAP_DEFAULT={ollama:0,groq:100000,cerebras:1000000,gemini:500000,openrouter:150000,mistral:1000000,deepseek:200000,openai:200000,anthropic:200000};
+function capInfo(k){
+ if(!S.autoCaps&&S.limits[k]!==undefined)return {v:S.limits[k],src:"set by you"};
+ if(S.learned[k])return {v:S.learned[k],src:"learned: where the provider cut you off"};
+ if(k==="ollama")return {v:0,src:"local, no limit"};
+ if(k==="openrouter"&&S.orKey)return {v:S.orKey.is_free_tier===false?1000000:150000,src:S.orKey.is_free_tier===false?"your OpenRouter account has credits (higher free-model allowance)":"OpenRouter free account allowance"};
+ return {v:CAP_DEFAULT[k]||0,src:PROVIDERS[k]&&PROVIDERS[k].free?"estimate for the free plan":"safety cap (paid plan)"};
+}
+const limitOf=k=>capInfo(k).v;
+function parseReset(s){if(!s)return 60000;if(/^\d{4}-/.test(s)){return Math.max(5000,Math.min(Date.parse(s)-Date.now(),36e5));}let ms=0;const r=/([\d.]+)(ms|h|m|s)/g;let m;while((m=r.exec(s))){ms+=parseFloat(m[1])*({h:36e5,m:6e4,s:1e3,ms:1}[m[2]]);}return ms||60000;}
+function readLimits(k,h){try{
+ const g=n=>h.get(n);
+ const rem=g("x-ratelimit-remaining-tokens")||g("anthropic-ratelimit-tokens-remaining"),lim=g("x-ratelimit-limit-tokens")||g("anthropic-ratelimit-tokens-limit"),remR=g("x-ratelimit-remaining-requests"),rst=g("x-ratelimit-reset-tokens")||g("anthropic-ratelimit-tokens-reset")||g("x-ratelimit-reset-requests");
+ if(rem===null&&remR===null)return;
+ S.hdr[k]={rem:rem!==null?+rem:null,lim:lim!==null?+lim:null,remR:remR!==null?+remR:null,t:Date.now()};
+ if((rem!==null&&+rem<=0)||(remR!==null&&+remR<=0))S.cool[k]=Date.now()+parseReset(rst);
+}catch(e){}}
+async function orKeyInfo(){
+ if(!S.keys.openrouter)return;
+ try{const r=await fetch("https://openrouter.ai/api/v1/key",{headers:bearer(S.keys.openrouter)});if(r.ok){const j=await r.json();S.orKey=j.data||null;}else if(r.status===401)S.keyBad.openrouter=true;}catch(e){}
+}
+function blocked(k){const c=S.cool[k];if(c&&c>Date.now())return "paused";const L=limitOf(k);if(L&&usedTokens(k)>=L)return "limit reached";return null;}
+const hasKey=k=>!!S.keys[k];
+const okProv=k=>hasKey(k)&&!S.keyBad[k]&&!blocked(k)&&(!S.freeOnly||PROVIDERS[k].free);
+const mkey=(k,id)=>k+"|"+id;
+const modelBad=(k,id)=>{const r=S.ok[mkey(k,id)];return !!(r&&!r.ok&&r.until>Date.now());};
+function working(k){return Object.entries(S.ok).filter(([key,r])=>key.startsWith(k+"|")&&r.ok).map(([key])=>key.slice(k.length+1));}
+function track(k,i,o){const c=chat();if(c){c.usage=c.usage||{i:0,o:0};c.usage.i+=i;c.usage.o+=o;}S.total.i+=i;S.total.o+=o;const u=useOf(k);u.i+=i;u.o+=o;}
+function classify(e){
+ const s=e.status||0,t=e.message||"";
+ if(e.timeout)return {k:"timeout",why:"not responding"};
+ if(e.empty)return {k:"empty",why:"sent no reply"};
+ if(s===402)return {k:"quota",why:"out of credits"};
+ if(s===429)return /per.?day|daily|exhaust|billing|insufficient|credit/i.test(t)&&!/per.?minute/i.test(t)?{k:"quota",why:"daily limit reached"}:{k:"rate",why:"rate limited"};
+ if(s===401||s===403||(s===400&&/api.?key/i.test(t)))return {k:"auth",why:"key rejected"};
+ if(s===400&&/thinking|reasoning|budget|effort|thought/i.test(t))return {k:"param",why:"thinking option unsupported"};
+ if(s===404||(s===400&&/model/i.test(t)))return {k:"model",why:"model unavailable"};
+ if(s>=500)return {k:"server",why:"server error"};
+ if(!s)return {k:"network",why:"can't connect"};
+ return {k:"other",why:"error "+s};
+}
+function noteFail(k,id,c,fromProbe,e){
+ const now=Date.now(),key=mkey(k,id),set=(ms)=>{S.ok[key]={ok:false,t:now,until:now+ms,why:c.why};};
+ if(c.k==="auth"){S.keyBad[k]=true;}
+ else if(c.k==="quota"){S.cool[k]=endOfDay();set(endOfDay()-now);if(S.autoCaps&&usedTokens(k)>2000)S.learned[k]=usedTokens(k);}
+ else if(c.k==="rate"){set(2*60000);if(!fromProbe)S.cool[k]=now+Math.max(60000,((e&&e.retry)||0)*1000);}
+ else if(c.k==="model"){set(24*3600000);}
+ else if(c.k==="network"&&k==="ollama"){S.cool[k]=now+5*60000;}
+ else if(c.k!=="param"&&c.k!=="other"){set(10*60000);}
+ else if(c.k==="other"){set(5*60000);}
+}
+
+// ================= Model discovery & testing =================
+async function refreshFree(){
+ try{const r=await fetch("https://openrouter.ai/api/v1/models");const d=await r.json();
+  const f=(d.data||[]).filter(m=>m.pricing&&+m.pricing.prompt===0&&+m.pricing.completion===0&&!/embed|image|audio|lyria|router/i.test(m.id)).sort((a,b)=>(b.context_length||0)-(a.context_length||0)).map(m=>m.id).slice(0,40);
+  return f.length?f:null;}catch(e){return null;}
+}
+async function discover(k){
+ if(k==="openrouter")return await refreshFree();
+ const D=DISC[k];if(!D)return null;const key=S.keys[k]||"";
+ const ac=new AbortController();const t=setTimeout(()=>ac.abort(),8000);
+ try{const r=await fetch(D.url(key),{headers:D.hdr(key),signal:ac.signal});
+  if(!r.ok){const tx=await r.text();if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(tx)))S.keyBad[k]=true;return null;}
+  S.keyBad[k]=false;return D.parse(await r.json());}
+ catch(e){return null;}finally{clearTimeout(t);}
+}
+function rank(list){
+ const sc=id=>{const s=id.toLowerCase();let n=0;if(/-latest/.test(s))n+=2;if(/flash|pro|sonnet|haiku|mini|small|large|70b|8b|gpt-oss|qwen|deepseek|llama|gemma|mistral|gpt-4o|reasoner|chat/.test(s))n+=1;if(/preview|exp|\d{4}-\d{2}-\d{2}|-\d{3}$|beta|distill/.test(s))n-=1;return n;};
+ return list.slice().sort((a,b)=>sc(b)-sc(a));
+}
+function candidates(k){
+ const P=PROVIDERS[k],d=S.disc[k];let list;
+ if(d&&d.length){list=rank(d);list=[...new Set([P.fast,P.strong].filter(x=>d.includes(x)).concat(list))];}
+ else list=k==="ollama"?[]:[P.fast,P.strong];
+ return list.slice(0,k==="openrouter"?8:5);
+}
+async function probe(k,id){
+ for(let tr=0;tr<2;tr++){
+  const ac=new AbortController();let to=false;const t=setTimeout(()=>{to=true;ac.abort()},12000);
+  try{await call(k,id,[{role:"user",content:"Hi"}],()=>{},ac.signal,{sys:"",maxout:16,think:tr?undefined:"off",probe:true});
+   S.ok[mkey(k,id)]={ok:true,t:Date.now()};return true;}
+  catch(e){if(to)e.timeout=true;const c=classify(e);
+   if(c.k==="param"&&!tr)continue;
+   noteFail(k,id,c,true,e);return false;}
+  finally{clearTimeout(t);}
+ }
+}
+async function checkProv(k,force){
+ if(k==="openrouter")await orKeyInfo();
+ if(force||!S.discAt[k]||Date.now()-S.discAt[k]>43200000){
+  const d=await discover(k);
+  if(d&&d.length){S.disc[k]=d;S.discAt[k]=Date.now();}
+  else if(k==="ollama"){S.disc.ollama=[];Object.keys(S.ok).filter(x=>x.startsWith("ollama|")).forEach(x=>delete S.ok[x]);}
+ }
+ if(S.keyBad[k])return;
+ const todo=candidates(k).filter(id=>{const r=S.ok[mkey(k,id)];return force||!r||(Date.now()-r.t>43200000)||(!r.ok&&r.until<Date.now());});
+ for(let i=0;i<todo.length;i+=2){await Promise.all(todo.slice(i,i+2).map(id=>probe(k,id)));renderPicker();}
+}
+async function checkModels(force,only){
+ if(checking)return;checking=true;updateStatus();
+ try{await Promise.all(ORDER.filter(k=>hasKey(k)&&(!only||only.includes(k))).map(k=>checkProv(k,force)));}
+ catch(e){toast("Model check failed: "+e.message);}
+ finally{checking=false;save();renderPicker();renderBars();}
+}
+function updateStatus(){
+ const n=ORDER.filter(hasKey).reduce((a,k)=>a+working(k).length,0);
+ const bad=ORDER.filter(k=>hasKey(k)&&S.keyBad[k]).map(provOf);
+ const dot=$("dot");
+ if(checking){dot.className="dot busy";$("stxt").textContent="Testing models...";return;}
+ if(!ORDER.some(hasKey)){dot.className="dot none";$("stxt").textContent="Add a key in Settings";return;}
+ dot.className="dot"+(n?"":" none");
+ $("stxt").textContent=(n?n+" model"+(n>1?"s":"")+" ready":"No working models yet")+(bad.length?" \u00b7 key rejected: "+bad.join(", "):"");
+}
+
+// ================= Choosing models =================
+const FASTRE=/mini|lite|small|instant|8b|3b|7b|haiku|flash/,BIGRE=/pro|large|sonnet|opus|70b|versatile|reasoner|120b|405b|32b|4o$/;
+function pick(k,hd){
+ const P=PROVIDERS[k];const w=working(k).filter(id=>!modelBad(k,id));
+ if(!w.length){const d=hd?P.strong:P.fast;if(k==="ollama"&&!(S.disc.ollama||[]).includes(d))return (S.disc.ollama||[])[0]||null;return modelBad(k,d)?null:d;}
+ const sc=id=>{const s=id.toLowerCase();const lite=FASTRE.test(s),big=BIGRE.test(s)&&!/mini|lite|small|instant/.test(s);return hd?(big?2:lite?0:1):(lite?2:big?0:1);};
+ return w.sort((a,b)=>sc(b)-sc(a))[0];
+}
+const isStrong=id=>BIGRE.test(id.toLowerCase())&&!/mini|lite|small|instant/.test(id.toLowerCase());
+const hard=t=>t.length>500||/```|\b(analy[sz]e|step[- ]by[- ]step|prove|debug|refactor|architecture|compare|essay|derive|optimi[sz]e|algorithm|write (a|the|me)? ?(code|program|script|function)|plan)\b/i.test(t);
+function thinkKind(prov,model){
+ const m=(model||"").toLowerCase();
+ if(prov==="anthropic")return /claude-(3-7|(sonnet|opus|haiku)-4|4)/.test(m)?"budget":null;
+ if(prov==="gemini")return /gemini-(2\.5|3)|flash-latest|pro-latest|flash-lite-latest/.test(m)?"gbudget":null;
+ if(prov==="openai")return /^(o\d|gpt-5)/.test(m)?"effort":null;
+ if(prov==="openrouter")return /deepseek-r1|\/o\d|gpt-5|gpt-oss|thinking|claude-(3\.7|.*-4)|gemini-2\.5|gemini-3|qwen3|magistral/.test(m)?"orreason":null;
+ if(prov==="groq"||prov==="cerebras"||prov==="ollama")return /gpt-oss/.test(m)?"effort":(/qwen3/.test(m)&&prov!=="cerebras"?"qwen":null);
+ return null;
+}
+const stripThink=t=>t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,"");
+function makePlan(txt){
+ const hd=hard(txt),lvl=S.think==="auto"?(hd?"medium":"off"):S.think;
+ const steps=[];const add=(k,id,auto)=>{if(id&&!steps.some(s=>s.prov===k&&s.model===id))steps.push({prov:k,model:id,auto,think:lvl});};
+ if(S.sel&&S.sel!=="auto"){
+  const i=S.sel.indexOf("|"),k=S.sel.slice(0,i),id=S.sel.slice(i+1);
+  if(!S.autoswitch||(hasKey(k)&&!S.keyBad[k]&&!blocked(k)&&!modelBad(k,id)))add(k,id,false);
+  if(S.autoswitch){const strong=isStrong(id);ORDER.filter(x=>x!==k&&okProv(x)).forEach(x=>add(x,pick(x,strong),true));}
+ }else ORDER.filter(okProv).forEach(x=>add(x,pick(x,hd),true));
+ if((S.sel==="auto"||S.autoswitch)&&okProv("openrouter"))working("openrouter").filter(id=>!modelBad("openrouter",id)).slice(0,2).forEach(id=>add("openrouter",id,true));
+ const plan=steps.slice(0,5);
+ if(!plan.length)throw new Error(ORDER.some(hasKey)?"No model is available right now. Press the refresh button to test again, or check the usage bar and Settings.":"Open Settings and add at least one API key first.");
+ return plan;
+}
+const lbl=s=>nice(s.model)+(s.think&&s.think!=="off"&&thinkKind(s.prov,s.model)?" \u00b7 thinking "+s.think:"");
+
+// ================= Context =================
+function history(c,skip){
+ const out=[];
+ for(const m of c.msgs){if(m===skip||m.err||m.folded||!m.content)continue;const ct=stripThink(m.content);if(!ct)continue;const l=out[out.length-1];if(l&&l.role===m.role)l.content+="\n\n"+ct;else out.push({role:m.role,content:ct});}
+ while(out.length&&out[0].role!=="user")out.shift();
+ return out;
+}
+function sysFor(c){
+ let s=S.sys||"";const pr=c&&c.project?S.projects.find(p=>p.id===c.project):null;if(pr&&pr.instructions)s+=(s?"\n\n":"")+"Project instructions ("+pr.name+"):\n"+pr.instructions;
+ if(S.concise)s+=(s?"\n":"")+"Be concise. Skip preambles and repetition.";
+ if(c&&c.summary)s+=(s?"\n\n":"")+"Summary of the earlier conversation (older messages were condensed to save tokens):\n"+c.summary;
+ return s;
+}
+async function compact(c){
+ const live=c.msgs.filter(m=>!m.folded&&!m.err&&m.content);
+ const tok=live.reduce((a,m)=>a+est(m.content),0)+est(sysFor(c));
+ if(!S.budget||tok<=S.budget||live.length<8)return;
+ let cut=live.length-4;while(cut>0&&live[cut].role!=="user")cut--;
+ if(cut<=0)return;
+ const old=live.slice(0,cut),k=ORDER.find(okProv);if(!k)return;const id=pick(k,false);if(!id)return;
+ const tr=(c.summary?"Existing summary:\n"+c.summary+"\n\nNew messages:\n":"")+old.map(m=>(m.role==="user"?"User: ":"Assistant: ")+m.content).join("\n\n");
+ let out="";const ac=new AbortController();const t=setTimeout(()=>ac.abort(),25000);
+ try{await call(k,id,[{role:"user",content:"Condense this conversation into a compact summary. Keep facts, decisions, names, numbers, code snippets and open questions. Max 350 words.\n\n"+tr}],x=>out+=x,ac.signal,{sys:"You write faithful, compact conversation summaries.",maxout:700});}catch(e){return;}finally{clearTimeout(t);}
+ if(out.trim()){const before=old.reduce((a,m)=>a+est(m.content),0)+est(c.summary);c.summary=stripThink(out).trim();old.forEach(m=>m.folded=true);c.saved=(c.saved||0)+Math.max(0,before-est(out));}
+}
+
+// ================= API =================
+async function sse(res,onData){
+ const rd=res.body.getReader(),dec=new TextDecoder();let buf="",raw="",seen=false;
+ const feed=ln=>{ln=ln.replace(/\r$/,"");if(ln.startsWith("data:")){const d=ln.slice(5).trim();if(!d||d==="[DONE]")return;let j;try{j=JSON.parse(d)}catch(e){return}seen=true;onData(j);}};
+ while(true){const {done,value}=await rd.read();if(done)break;const s=dec.decode(value,{stream:true});if(raw.length<200000)raw+=s;buf+=s;const lines=buf.split("\n");buf=lines.pop();lines.forEach(feed);}
+ if(buf)feed(buf);
+ if(!seen&&raw.trim()){let j=null;try{j=JSON.parse(raw)}catch(e){}if(j)(Array.isArray(j)?j:[j]).forEach(onData);}
+}
+function mkErr(x){const msg=typeof x==="string"?x:(x.message||JSON.stringify(x));const e=new Error(String(msg).slice(0,300));e.status=(x&&+x.code)||0;if(/rate|quota/i.test(msg)&&!e.status)e.status=429;return e;}
+async function call(provKey,model,msgs,onTok,signal,o){
+ o=o||{};const sys=o.sys!==undefined?o.sys:"";const mo=o.maxout!==undefined?o.maxout:S.maxout;
+ const P=PROVIDERS[provKey],key=S.keys[provKey]||"";
+ if(!key)throw Object.assign(new Error("No API key"),{status:401});
+ const lv=o.think,kind=lv?thinkKind(provKey,model):null;
+ let outLen=0,u=null,fr="";const tok=t=>{outLen+=t.length;onTok(t)};
+ const fail=async res=>{const tx=await res.text();const e=new Error(res.status+" "+tx.slice(0,300));e.status=res.status;e.retry=+res.headers.get("retry-after")||0;throw e;};
+ if(P.type==="openai"){
+  const body={model,stream:true,messages:(sys?[{role:"system",content:sys}]:[]).concat(msgs)};
+  if(mo&&!kind)body.max_tokens=mo;
+  if(kind==="effort")body.reasoning_effort=lv==="off"?(provKey==="openai"&&/gpt-5/.test(model)?"minimal":"low"):lv;
+  else if(kind==="orreason")body.reasoning=lv==="off"?{enabled:false}:{effort:lv};
+  else if(kind==="qwen"){if(lv==="off")body.reasoning_effort="none";else if(provKey==="groq")body.reasoning_effort="default";}
+  if(P.usage)body.stream_options={include_usage:true};
+  const h={"Content-Type":"application/json"};if(P.key)h.Authorization="Bearer "+key;
+  const res=await fetch(P.url,{method:"POST",headers:h,body:JSON.stringify(body),signal});
+  if(!res.ok)await fail(res);readLimits(provKey,res.headers);
+  await sse(res,d=>{
+   if(d.error)throw mkErr(d.error);
+   const ch=d.choices&&d.choices[0];const t=ch&&((ch.delta&&ch.delta.content)||(ch.message&&ch.message.content));
+   if(typeof t==="string"&&t)tok(t);if(ch&&ch.finish_reason)fr=ch.finish_reason;
+   if(d.usage&&d.usage.prompt_tokens!==undefined)u={i:d.usage.prompt_tokens,o:d.usage.completion_tokens||0};});
+ }else if(P.type==="anthropic"){
+  const ms=msgs.map(m=>({role:m.role,content:m.content}));
+  if(ms.length>=3){const m=ms[ms.length-2];m.content=[{type:"text",text:m.content,cache_control:{type:"ephemeral"}}];}
+  const bt=(kind==="budget"&&lv!=="off")?{low:1024,medium:4096,high:12000}[lv]:0;
+  const body={model,max_tokens:(mo||4096)+bt,stream:true,messages:ms};if(bt)body.thinking={type:"enabled",budget_tokens:bt};
+  if(sys)body.system=[{type:"text",text:sys,cache_control:{type:"ephemeral"}}];
+  const res=await fetch(P.url,{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body),signal});
+  if(!res.ok)await fail(res);readLimits(provKey,res.headers);
+  let ai=0,ao=0,got=false;
+  await sse(res,d=>{
+   if(d.type==="error")throw mkErr(d.error||"error");
+   if(d.type==="message_start"&&d.message&&d.message.usage){const x=d.message.usage;ai=(x.input_tokens||0)+(x.cache_creation_input_tokens||0)+(x.cache_read_input_tokens||0);got=true;}
+   if(d.type==="message_delta"){if(d.usage&&d.usage.output_tokens!==undefined)ao=d.usage.output_tokens;if(d.delta&&d.delta.stop_reason)fr=d.delta.stop_reason;}
+   if(d.type==="content_block_delta"&&d.delta&&d.delta.text)tok(d.delta.text);});
+  if(got)u={i:ai,o:ao};
+ }else if(P.type==="gemini"){
+  const body={contents:msgs.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.content}]}))};
+  if(sys)body.systemInstruction={parts:[{text:sys}]};
+  const gc={};let gb=0;
+  if(kind==="gbudget"){gb=lv==="off"?(/pro/.test(model)?128:0):{low:1024,medium:4096,high:16384}[lv];gc.thinkingConfig={thinkingBudget:gb};}
+  if(mo)gc.maxOutputTokens=mo+gb;
+  if(Object.keys(gc).length)body.generationConfig=gc;
+  const url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse&key="+encodeURIComponent(key);
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});
+  if(!res.ok)await fail(res);readLimits(provKey,res.headers);
+  await sse(res,d=>{
+   if(d.error)throw mkErr(d.error);
+   if(d.promptFeedback&&d.promptFeedback.blockReason)fr="blocked: "+d.promptFeedback.blockReason;
+   const cd=d.candidates&&d.candidates[0];
+   if(cd){if(cd.finishReason)fr=cd.finishReason;const ps=(cd.content&&cd.content.parts)||[];const t=ps.filter(p=>!p.thought).map(p=>p.text||"").join("");if(t)tok(t);}
+   if(d.usageMetadata)u={i:d.usageMetadata.promptTokenCount||0,o:(d.usageMetadata.candidatesTokenCount||0)+(d.usageMetadata.thoughtsTokenCount||0)};});
+ }
+ if(!o.probe){
+  if(outLen===0){const e=new Error("The model returned no text"+(fr?" (finish reason: "+fr+")":""));e.empty=true;throw e;}
+  if(!u)u={i:est(sys+JSON.stringify(msgs)),o:Math.ceil(outLen/4)};
+  track(provKey,u.i,u.o);
+ }
+}
+
+// ================= Rendering =================
+function md(t){
+ t=t.replace(/<think>[\s\S]*?<\/think>\s*/g,"").replace(/<think>[\s\S]*$/,"");
+ const blocks=[];
+ t=t.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push('<pre><button class="cp">Copy</button><code>'+esc(c.replace(/\n$/,""))+'</code></pre>');return "\u0000"+(blocks.length-1)+"\u0000";});
+ const inl=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ let out="",list=null;const close=()=>{if(list){out+="</"+list+">";list=null;}};
+ for(const ln of esc(t).split("\n")){
+  let m=ln.match(/^\s*[-*]\s+(.*)/);
+  if(m){if(list!=="ul"){close();out+="<ul>";list="ul";}out+="<li>"+inl(m[1])+"</li>";continue;}
+  m=ln.match(/^\s*\d+[.)]\s+(.*)/);
+  if(m){if(list!=="ol"){close();out+="<ol>";list="ol";}out+="<li>"+inl(m[1])+"</li>";continue;}
+  m=ln.match(/^#{1,4}\s+(.*)/);
+  if(m){close();out+="<h4>"+inl(m[1])+"</h4>";continue;}
+  close();out+=ln.trim()?"<p>"+inl(ln)+"</p>":"<div class='gap'></div>";
+ }
+ close();
+ return out.replace(/\u0000(\d+)\u0000/g,(x,i)=>blocks[+i]);
+}
+const DOTS='<span class="dots"><i></i><i></i><i></i></span>';
+function rowHtml(m,i,last){
+ if(m.role==="user")return '<div class="row user" data-i="'+i+'"><div class="mc"><div class="bub">'+esc(m.content).replace(/\n/g,"<br>")+'</div></div></div>';
+ return '<div class="row '+(m.err?"err":"ai")+'" data-i="'+i+'"><div class="av">\u273A</div><div class="mc"><div class="bub">'+(m.content?md(m.content):DOTS)+'</div><div class="acts"><span class="mdl wn">'+esc(m.label||"")+'</span>'+(m.content&&!m.err?'<button data-a="copy">Copy</button>':"")+(last&&(m.content||m.err)?'<button data-a="retry">'+(m.err?"Try again":"Regenerate")+'</button>':"")+'</div></div></div>';
+}
+function greet(){const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";const n=S.sess?S.sess.user.email.split("@")[0]:"";return g+(n?", "+n.charAt(0).toUpperCase()+n.slice(1):"");}
+function renderMsgs(){
+ const box=$("msgs"),c=chat();
+ if(!c||!c.msgs.length){
+  const setup=ORDER.some(hasKey);
+  box.innerHTML='<div id="empty"><div class="bigspark">\u273A</div><h1>'+esc(greet())+'</h1><p>'+(setup?"Every model, one conversation. Switch models any time and the new one remembers everything.":"Add a free API key to begin. Google Gemini, Groq or OpenRouter take about a minute.")+'</p>'+(setup?["Explain something simply","Help me write an email","Plan my week","Debug this code"].map(x=>'<button class="chipbtn" data-a="chip">'+x+'</button>').join(""):'<button class="pri" data-a="settings">Add API keys</button>')+'</div>';return;}
+ box.innerHTML=c.msgs.map((m,i)=>rowHtml(m,i,i===c.msgs.length-1&&m.role==="assistant"&&!abort)).join("");box.scrollTop=box.scrollHeight;
+}
+function renderTitle(){const c=chat();$("ctitle").textContent=c&&c.msgs.length?c.title:"New chat";}
+function delChat(c){if(!confirm("Delete this chat?"))return;S.tomb[c.id]=Date.now();S.chats=S.chats.filter(z=>z.id!==c.id);if(S.cur===c.id)S.cur=S.chats[0]?S.chats[0].id:null;save();if(!S.cur)newChat();else renderAll();}
+function showMenu(e,items){
+ const m=$("ctx");m.innerHTML="";
+ items.forEach(it=>{const b=document.createElement("button");b.textContent=it.t;if(it.danger)b.className="danger";b.onclick=ev=>{ev.stopPropagation();m.style.display="none";it.fn();};m.appendChild(b);});
+ m.style.display="block";const r=e.target.getBoundingClientRect();
+ m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-10))+"px";m.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-m.offsetHeight-10))+"px";
+}
+function chatMenu(c,e){showMenu(e,[
+ {t:c.star?"Remove star":"Star",fn:()=>{c.star=!c.star;save();renderList();}},
+ {t:"Rename",fn:()=>{const n=prompt("Rename chat",c.title);if(n){c.title=n;save();renderAll();}}},
+ {t:"Move to project...",fn:()=>setTimeout(()=>showMenu(e,S.projects.filter(p=>!p.del).map(p=>({t:p.name,fn:()=>{c.project=p.id;save();renderList();}})).concat([{t:"No project",fn:()=>{c.project=null;save();renderList();}}])),0)},
+ {t:"Delete",danger:1,fn:()=>delChat(c)}]);}
+function addProject(){const n=prompt("Project name");if(!n)return;const ins=prompt("Instructions for every chat in this project (optional)")||"";S.projects.push({id:uid(),name:n,instructions:ins,u:Date.now()});touchSettings();save();renderList();}
+function projMenu(p,e){showMenu(e,[
+ {t:"New chat in project",fn:()=>newChat(p.id)},
+ {t:"Rename",fn:()=>{const n=prompt("Project name",p.name);if(n){p.name=n;p.u=Date.now();touchSettings();save();renderList();}}},
+ {t:"Edit instructions",fn:()=>{const n=prompt("Project instructions",p.instructions||"");if(n!==null){p.instructions=n;p.u=Date.now();touchSettings();save();}}},
+ {t:"Delete project",danger:1,fn:()=>{if(confirm("Delete this project? Its chats stay in Recents.")){p.del=true;p.u=Date.now();S.chats.forEach(c=>{if(c.project===p.id)c.project=null;});touchSettings();save();renderList();}}}]);}
+function chatItem(c){
+ const d=document.createElement("div");d.className="chat"+(c.id===S.cur?" on":"");
+ d.innerHTML="<span>"+(c.star?"\u2605 ":"")+esc(c.title)+"</span><i title='Options'>\u22EF</i>";
+ d.onclick=()=>{S.cur=c.id;save();renderAll();$("side").classList.remove("open");};
+ d.querySelector("i").onclick=e=>{e.stopPropagation();chatMenu(c,e);};return d;
+}
+function renderList(){
+ const q=$("search").value.toLowerCase(),box=$("list");box.innerHTML="";
+ const match=c=>!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>m.content.toLowerCase().includes(q));
+ const sect=(t,extra)=>{const h=document.createElement("div");h.className="sec";h.innerHTML="<span>"+t+"</span>"+(extra||"");box.appendChild(h);return h;};
+ const sorted=S.chats.filter(match).sort((a,b)=>(b.u||b.t||0)-(a.u||a.t||0));
+ const st=sorted.filter(c=>c.star);
+ if(st.length){sect("Starred");st.forEach(c=>box.appendChild(chatItem(c)));}
+ const ph=sect("Projects",'<button class="mini" title="New project">+</button>');ph.querySelector("button").onclick=addProject;
+ S.projects.filter(p=>!p.del).forEach(p=>{
+  const cs=sorted.filter(c=>c.project===p.id&&!c.star);
+  const d=document.createElement("div");d.className="proj";
+  d.innerHTML="<span>\uD83D\uDCC1 "+esc(p.name)+" <small>"+cs.length+"</small></span><i title='Options'>\u22EF</i>";
+  d.onclick=()=>{S.collapsed[p.id]=!S.collapsed[p.id];save();renderList();};
+  d.querySelector("i").onclick=e=>{e.stopPropagation();projMenu(p,e);};box.appendChild(d);
+  if(!S.collapsed[p.id])cs.forEach(c=>{const x=chatItem(c);x.style.marginLeft="14px";box.appendChild(x);});
+ });
+ sect("Recents");sorted.filter(c=>!c.project&&!c.star).forEach(c=>box.appendChild(chatItem(c)));
+ renderTitle();
+}
+function renderPicker(){
+ const sel=$("model"),cur=S.sel||"auto";let h='<option value="auto">\u2728 Auto (best available)</option>',has=cur==="auto";
+ ORDER.filter(hasKey).forEach(k=>{
+  const w=working(k).slice();
+  if(cur.startsWith(k+"|")&&!w.includes(cur.slice(k.length+1)))w.push(cur.slice(k.length+1));
+  if(!w.length)return;
+  h+='<optgroup label="'+escA(provOf(k)+(PROVIDERS[k].free?" \u00b7 free tier":""))+'">'+w.map(id=>{const v=mkey(k,id);if(v===cur)has=true;return '<option value="'+escA(v)+'">'+esc(nice(id))+(modelBad(k,id)?" (not working)":"")+'</option>';}).join("")+"</optgroup>";
+ });
+ sel.innerHTML=h;if(!has){S.sel="auto";save();}sel.value=S.sel;renderThink();updateStatus();
+}
+function renderThink(){
+ const sel=S.sel||"auto";let kd="auto";
+ if(sel!=="auto"){const i=sel.indexOf("|");kd=thinkKind(sel.slice(0,i),sel.slice(i+1));}
+ const t=$("think");t.value=S.think;t.disabled=!kd;
+ t.title=sel==="auto"?"Applied only to models that support thinking. Auto = off for simple prompts, medium for hard ones.":kd?"Thinking level (higher = better reasoning, more tokens)":"This model has no adjustable thinking level";
+}
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":""+n;
+function renderBars(){
+ const ks=ORDER.filter(hasKey);let used=0,lim=0;
+ const chips=ks.map(k=>{const u=usedTokens(k),L=limitOf(k),b=S.keyBad[k]?"key rejected":blocked(k),pc=L?Math.min(100,u/L*100):0;used+=u;if(L)lim+=L;
+  const col=b?"var(--bad)":pc>80?"var(--warn)":"var(--ok)";
+  return '<div class="chip" title="Tracked on this device. Your real balance is on the provider\'s dashboard."><div class="cn">'+provOf(k)+(b?' <b style="color:var(--bad)">'+b+'</b>':"")+'</div><div class="mb"><div style="width:'+(L?pc:(u?8:0))+'%;background:'+col+'"></div></div><div>'+fmt(u)+' / '+(L?fmt(L):"no cap")+'</div></div>';}).join("");
+ const tp=lim?Math.min(100,used/lim*100):0,c=chat(),cu=(c&&c.usage)||{i:0,o:0};
+ $("bars").innerHTML=ks.length?'<div class="tot"><span>Today: <b>'+fmt(used)+(lim?" / "+fmt(lim):"")+' tokens</b></span><div class="mb"><div style="width:'+tp+'%;background:'+(tp>80?"var(--warn)":"var(--ok)")+'"></div></div><span>This chat: '+fmt(cu.i+cu.o)+(c&&c.saved?" \u00b7 saved ~"+fmt(c.saved):"")+'</span></div><div class="chips">'+chips+'</div>':'<div class="tot"><span>Usage tracking starts once you add a key.</span></div>';
+}
+function renderAll(){renderList();renderMsgs();renderPicker();renderBars();renderAcct();}
+
+// ================= Sending =================
+const sleep=(ms,sig)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);if(sig)sig.addEventListener("abort",()=>{clearTimeout(t);rej(Object.assign(new Error("aborted"),{name:"AbortError"}));});});
+function newChat(pid){const c={id:uid(),title:"New chat",msgs:[],t:Date.now(),project:pid||null};S.chats.unshift(c);S.cur=c.id;save();renderAll();$("side").classList.remove("open");$("txt").focus();}
+function stick(){const b=$("msgs");if(b.scrollHeight-b.scrollTop-b.clientHeight<140)b.scrollTop=b.scrollHeight;}
+async function runStep(st,think,hist,m,bub,sig,c){
+ const ac=new AbortController();let timedOut=false,timer=null;
+ const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;ac.abort();},ms);};
+ const onAbort=()=>ac.abort();sig.addEventListener("abort",onAbort);
+ arm(think&&think!=="off"&&thinkKind(st.prov,st.model)?30000:12000);
+ try{await call(st.prov,st.model,hist,t=>{arm(20000);m.content+=t;bub.innerHTML=md(m.content);stick();},ac.signal,{sys:sysFor(c),think});}
+ catch(e){if(timedOut&&!sig.aborted){const x=new Error("timeout");x.timeout=true;throw x;}throw e;}
+ finally{clearTimeout(timer);sig.removeEventListener("abort",onAbort);}
+}
+async function ask(txt,redo){
+ if(abort)return;
+ if(!chat())newChat();const c=chat();
+ let plan;try{plan=makePlan(txt);}catch(e){toast(e.message,6000);return;}
+ if(!redo){c.msgs.push({role:"user",content:txt});if(c.msgs.filter(x=>x.role==="user").length===1)c.title=txt.slice(0,42);}
+ const m={role:"assistant",content:"",label:lbl(plan[0])};c.msgs.push(m);save();renderList();renderMsgs();
+ const row=$("msgs").lastChild,bub=row.querySelector(".bub"),wn=row.querySelector(".wn");
+ abort=new AbortController();const sig=abort.signal;$("send").textContent="\u25A0";
+ const fails=[],note=t=>{if(!m.content)bub.innerHTML=DOTS+'<div class="note">'+esc(t)+'</div>';};
+ let ok=false;
+ try{
+  for(let round=0;round<3&&!ok;round++){
+   if(round>0){
+    try{plan=makePlan(txt);}catch(e){break;}
+    note("Reconnecting (attempt "+(round+1)+" of 3)...");await sleep(1200*round,sig);
+   }
+   let transient=false;
+   for(let i=0;i<plan.length&&!ok;i++){
+    const st=plan[i];
+    m.label=(m.content&&m.label?m.label+" \u2192 ":"")+lbl(st);wn.textContent=m.label;
+    let think=st.think;
+    for(let at=0;at<2&&!ok;at++){
+     const hist=history(c,m);
+     if(m.content)hist.push({role:"assistant",content:m.content},{role:"user",content:"Your previous answer was cut off. Continue exactly where it stopped, without repeating anything."});
+     try{await runStep(st,think,hist,m,bub,sig,c);ok=true;S.ok[mkey(st.prov,st.model)]={ok:true,t:Date.now()};}
+     catch(e){
+      if(sig.aborted)throw Object.assign(new Error("aborted"),{name:"AbortError"});
+      const cl=classify(e);
+      if(cl.k==="param"&&think!==undefined&&at===0){think=undefined;continue;}
+      noteFail(st.prov,st.model,cl,false,e);
+      fails.push(nice(st.model)+" ("+provOf(st.prov)+"): "+cl.why+(cl.k==="other"||cl.k==="empty"?" - "+String(e.message).slice(0,140):""));
+      if(["timeout","network","server","rate","empty"].includes(cl.k))transient=true;
+      const nx=plan[i+1];
+      note(nice(st.model)+": "+cl.why+(nx?". Trying "+nice(nx.model)+"...":"."));
+      renderBars();break;
+     }
+    }
+   }
+   if(!ok&&!transient)break;
+   if(!ok)Object.values(S.ok).forEach(r=>{if(!r.ok)r.until=0;});
+  }
+  if(!ok)throw new Error("all failed");
+  m.content=stripThink(m.content);
+ }catch(e){
+  if(e.name==="AbortError"){if(!m.content)c.msgs.splice(c.msgs.indexOf(m),1);}
+  else{m.err=true;m.content=(m.content?m.content+"\n\n":"")+"Couldn't get a reply.\n"+fails.map(f=>"- "+f).join("\n")+(fails.length?"":"\n- "+e.message)+"\n\nTip: press the refresh button at the top to test which models work, and check your keys in Settings.";}
+ }
+ abort=null;$("send").textContent="\u2191";save();renderMsgs();renderBars();renderPicker();
+ if(ok)compact(c).then(()=>{save();renderBars();}).catch(()=>{});
+}
+function retry(){const c=chat();if(!c||abort)return;while(c.msgs.length&&c.msgs[c.msgs.length-1].role==="assistant")c.msgs.pop();const lu=c.msgs[c.msgs.length-1];if(!lu||lu.role!=="user")return;ask(lu.content,true);}
+
+// ================= UI wiring =================
+function autosize(){const t=$("txt");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px";}
+function sendNow(){if(abort){abort.abort();return;}const t=$("txt").value.trim();if(!t)return;$("txt").value="";autosize();ask(t,false);}
+$("txt").addEventListener("input",autosize);
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendNow();}});
+$("send").onclick=sendNow;$("newChat").onclick=()=>newChat();$("search").oninput=renderList;
+$("menu").onclick=()=>$("side").classList.toggle("open");
+$("model").onchange=e=>{S.sel=e.target.value;save();renderThink();};
+$("think").onchange=e=>{S.think=e.target.value;touchSettings();save();};
+$("recheck").onclick=()=>{toast("Testing models...");checkModels(true);};
+$("status").onclick=()=>openModels();
+$("theme").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";applyTheme();touchSettings();save();};
+$("msgs").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.classList.contains("cp")){navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200);return;}
+ const a=b.dataset.a;
+ if(a==="copy"){const r=b.closest(".row"),c=chat();if(c)navigator.clipboard.writeText(c.msgs[+r.dataset.i].content);toast("Copied",1200);}
+ else if(a==="retry")retry();
+ else if(a==="chip"){$("txt").value=b.textContent+": ";$("txt").focus();}
+ else if(a==="settings")openSettings();
+});
+function setTab(t){document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll(".tabp").forEach(p=>p.style.display=p.dataset.t===t?"block":"none");}
+document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function renderLimits(){
+ $("limits").innerHTML=ORDER.map(k=>{const ci=capInfo(k),h=S.hdr[k];
+  return '<div class="lrow"><span class="ln">'+provOf(k)+'</span><input type="number" min="0" data-l="'+k+'" value="'+ci.v+'"'+(S.autoCaps?" disabled":"")+'><span class="hint">'+(ci.v?"":"no cap - ")+esc(ci.src)+(h&&h.rem!==null?" \u00b7 provider reports "+fmt(h.rem)+" tokens left now":"")+'</span></div>';}).join("")
+  +(S.orKey&&S.orKey.limit_remaining!=null?'<p class="hint">OpenRouter credits left: $'+Number(S.orKey.limit_remaining).toFixed(2)+'</p>':"");
+}
+function openSettings(tab){
+ $("keys").innerHTML=KEY_PROV.map(k=>'<label>'+PROVIDERS[k].label+' <span class="hint">- <a href="'+PROVIDERS[k].get+'" target="_blank" rel="noopener">get a key'+(PROVIDERS[k].free?" (free tier)":" (paid)")+'</a>'+(S.keyBad[k]?' <b style="color:var(--bad)">&middot; key rejected</b>':"")+'</span></label><input type="password" data-k="'+k+'" value="'+escA(S.keys[k]||"")+'" placeholder="API key" autocomplete="off">').join("");
+ renderLimits();renderAcct();renderBars();
+ $("ollamaOn").checked=!!S.keys.ollama;$("autoswitch").checked=S.autoswitch;$("freeOnly").checked=S.freeOnly;$("concise").checked=S.concise;$("autoCaps").checked=S.autoCaps;
+ $("sys").value=S.sys;$("budget").value=S.budget;$("maxout").value=S.maxout;$("modal").style.display="flex";setTab(typeof tab==="string"?tab:"general");
+}
+$("autoCaps").onchange=e=>{S.autoCaps=e.target.checked;renderLimits();};
+$("setBtn").onclick=()=>openSettings("general");
+$("closeSet").onclick=()=>{
+ const changed=[];
+ document.querySelectorAll("#keys input").forEach(i=>{const k=i.dataset.k,v=i.value.trim();if((S.keys[k]||"")!==v){S.keys[k]=v;changed.push(k);}S.keyBad[k]=false;});
+ const ol=$("ollamaOn").checked?"on":"";if((S.keys.ollama||"")!==ol){S.keys.ollama=ol;changed.push("ollama");}
+ S.autoCaps=$("autoCaps").checked;
+ if(!S.autoCaps)document.querySelectorAll("#limits input").forEach(i=>S.limits[i.dataset.l]=+i.value||0);
+ S.autoswitch=$("autoswitch").checked;S.freeOnly=$("freeOnly").checked;S.concise=$("concise").checked;
+ S.sys=$("sys").value;S.budget=+$("budget").value||0;S.maxout=+$("maxout").value||0;
+ touchSettings();save();$("modal").style.display="none";renderAll();
+ if(changed.length&&S.sess&&PASS)saveKeysRemote().catch(e=>toast(e.message));
+ checkModels(false,changed.length?changed:null);
+};
+$("resetUse").onclick=()=>{S.use={};S.cool={};Object.values(S.ok).forEach(r=>{if(!r.ok)r.until=0;});save();renderBars();renderLimits();toast("Usage reset and providers unpaused");};
+$("resetLearned").onclick=()=>{S.learned={};touchSettings();save();renderLimits();toast("Learned caps cleared");};
+function openModels(){
+ const ks=ORDER.filter(hasKey);let h="";
+ ks.forEach(k=>{const w=working(k);h+='<h4 style="margin:14px 0 4px">'+provOf(k)+(PROVIDERS[k].free?' <span class="hint">free tier</span>':"")+(S.keyBad[k]?' <span style="color:var(--bad)">key rejected</span>':"")+'</h4>'+(w.length?w.map(id=>'<button class="mbtn'+(S.sel===mkey(k,id)?" sel":"")+'" data-v="'+escA(mkey(k,id))+'">'+esc(nice(id))+'</button>').join(""):'<div class="hint">No working models found'+(k==="ollama"?" (is Ollama running with OLLAMA_ORIGINS=* ?)":"")+'</div>');});
+ const nokey=KEY_PROV.filter(k=>!hasKey(k)&&PROVIDERS[k].free);
+ if(nokey.length)h+='<h4 style="margin:16px 0 4px">Add a free key to unlock more</h4>'+nokey.map(k=>'<a class="mbtn" style="display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px" href="'+PROVIDERS[k].get+'" target="_blank" rel="noopener">'+provOf(k)+'</a>').join("");
+ if(!ks.length)h='<p>No keys yet. Open Settings and add one.</p>'+h;
+ $("fmlist").innerHTML=h;
+ document.querySelectorAll("#fmlist button.mbtn").forEach(b=>b.onclick=()=>{S.sel=b.dataset.v;save();renderPicker();$("fmodal").style.display="none";});
+ $("fmodal").style.display="flex";
+}
+$("modelsBtn").onclick=openModels;$("closeF").onclick=()=>$("fmodal").style.display="none";
+$("refreshAll").onclick=async()=>{$("fmlist").innerHTML="<p>Testing...</p>";await checkModels(true);openModels();};
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({chats:S.chats},null,1)],{type:"application/json"}));a.download="onechat-chats.json";a.click();};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());(d.chats||[]).forEach(c=>{if(!S.chats.find(x=>x.id===c.id))S.chats.push(c);});save();renderAll();}catch(x){toast("Could not import that file.");}};
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("mousedown",e=>{if(e.target===o)o.style.display="none";}));
+
+// ================= Accounts & sync (Supabase) =================
+const SQL="-- One Chat: run once in Supabase -> SQL Editor -> New query\ncreate table if not exists public.chats(\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  id text not null,\n  data jsonb not null default '{}'::jsonb,\n  deleted boolean not null default false,\n  updated_at timestamptz not null default now(),\n  primary key (user_id, id));\ncreate table if not exists public.settings(\n  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,\n  data jsonb not null default '{}'::jsonb,\n  keys_blob text, salt text, keys_at timestamptz,\n  updated_at timestamptz not null default now());\nalter table public.chats enable row level security;\nalter table public.settings enable row level security;\ndrop policy if exists \"own chats\" on public.chats;\ndrop policy if exists \"own settings\" on public.settings;\ncreate policy \"own chats\" on public.chats for all using (auth.uid() = user_id) with check (auth.uid() = user_id);\ncreate policy \"own settings\" on public.settings for all using (auth.uid() = user_id) with check (auth.uid() = user_id);\ncreate index if not exists chats_user_updated on public.chats(user_id, updated_at);\n";
+let PASS="",syncing=false,pushT=null,lastSync=0,syncErr="";
+const sbOn=()=>!!(S.sb&&S.sb.url&&S.sb.anon);
+async function sbAuth(path,body,token){
+ const h={apikey:S.sb.anon,"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+ let r;try{r=await fetch(S.sb.url+"/auth/v1/"+path,{method:"POST",headers:h,body:JSON.stringify(body||{})});}catch(e){throw new Error("Can't reach Supabase. Check the Project URL and your connection.");}
+ return r;
+}
+async function authJson(r){let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw new Error(j.error_description||j.msg||j.message||j.error||("Request failed ("+r.status+")"));return j;}
+function setSess(j){const u=j.user||{};S.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,user:{id:u.id,email:u.email}};save();}
+async function signIn(email,pw){if(!email||!pw)throw new Error("Enter your email and password");setSess(await authJson(await sbAuth("token?grant_type=password",{email,password:pw})));}
+async function signUp(email,pw){if(!email||pw.length<6)throw new Error("Enter an email and a password of at least 6 characters");const j=await authJson(await sbAuth("signup",{email,password:pw}));if(j.access_token){setSess(j);return "in";}return "confirm";}
+async function signOut(){
+ const wipe=confirm("Also remove chats and API keys from THIS device? (They stay in your account.)");
+ try{if(S.sess)await sbAuth("logout",{},S.sess.at);}catch(e){}
+ S.sess=null;S.syncSince=0;S.setS=0;S.tombS=0;PASS="";
+ if(wipe){S.chats=[];S.cur=null;S.keys={};S.projects=[];S.tomb={};S.ok={};S.disc={};S.discAt={};}
+ save();if(!S.chats.length)newChat();else renderAll();
+}
+async function token(){
+ if(!S.sess)throw new Error("Not signed in");
+ if(Date.now()>S.sess.exp){
+  const r=await sbAuth("token?grant_type=refresh_token",{refresh_token:S.sess.rt});
+  if(!r.ok){S.sess=null;save();renderAcct();throw new Error("Session expired. Please sign in again.");}
+  const j=await r.json();setSess(j);
+ }
+ return S.sess.at;
+}
+async function rest(method,path,body,extra){
+ const t=await token();const h=Object.assign({apikey:S.sb.anon,Authorization:"Bearer "+t,"Content-Type":"application/json"},extra||{});
+ let r;try{r=await fetch(S.sb.url+"/rest/v1/"+path,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error("offline");}
+ if(!r.ok){const tx=await r.text();if(/does not exist|PGRST205|42P01/.test(tx))throw new Error("Database tables are missing. Run the setup SQL in Supabase (Settings > Account).");throw new Error("Sync "+r.status+": "+tx.slice(0,160));}
+ if(r.status===204)return null;const tx=await r.text();return tx?JSON.parse(tx):null;
+}
+function setSync(st,msg){
+ const el=$("sync");if(!el)return;
+ const t=!sbOn()?"\u2601 Local only":!S.sess?"\u2601 Sign in to sync":st==="syncing"?"\u2601 Syncing...":st==="error"?"\u2601 Sync problem":"\u2601 Synced"+(lastSync?" "+new Date(lastSync).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"");
+ el.textContent=t;el.title=msg||"Click for account and sync settings";el.className="pill"+(st==="error"?" bad":"");
+}
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(()=>sync(false),2500);}
+const cleanChat=c=>{const o=JSON.parse(JSON.stringify(c));delete o.s;delete o._g;return o;};
+const SKEYS=["sys","think","budget","maxout","concise","freeOnly","autoswitch","theme","autoCaps","limits","projects","learned"];
+function mergeProjects(rem){const m=new Map(S.projects.map(p=>[p.id,p]));(rem||[]).forEach(p=>{const l=m.get(p.id);if(!l||(p.u||0)>(l.u||0))m.set(p.id,p);});S.projects=[...m.values()];}
+async function sync(manual){
+ if(!S.sess||!sbOn()||syncing)return;syncing=true;setSync("syncing");
+ try{
+  const uid=S.sess.user.id;let changed=false,maxMs=S.syncSince||0;
+  const rows=await rest("GET","chats?select=id,data,updated_at,deleted&updated_at=gte."+encodeURIComponent(new Date(S.syncSince||0).toISOString())+"&order=updated_at.asc&limit=1000");
+  for(const r of rows||[]){
+   const ms=Date.parse(r.updated_at);if(ms>maxMs)maxMs=ms;
+   const loc=S.chats.find(c=>c.id===r.id);
+   if(r.deleted){S.tomb[r.id]=Math.max(S.tomb[r.id]||0,ms);if(loc&&(loc.u||0)<=ms){S.chats=S.chats.filter(c=>c!==loc);if(S.cur===r.id)S.cur=S.chats[0]?S.chats[0].id:null;changed=true;}continue;}
+   if(loc&&abort&&S.cur===loc.id)continue;
+   if(!loc||ms>(loc.u||0)){const d=r.data||{};d.id=r.id;d.msgs=d.msgs||[];d.title=d.title||"Chat";d.u=ms;d.s=ms;d._g=sig(d);if(loc)S.chats[S.chats.indexOf(loc)]=d;else S.chats.push(d);changed=true;}
+  }
+  S.syncSince=maxMs;
+  const push=S.chats.filter(c=>(c.u||0)>(c.s||0)&&!(abort&&c.id===S.cur));
+  const tombs=Object.entries(S.tomb).filter(([id,ts])=>ts>(S.tombS||0));
+  const body=push.map(c=>({user_id:uid,id:c.id,data:cleanChat(c),deleted:false,updated_at:new Date(c.u).toISOString()})).concat(tombs.map(([id,ts])=>({user_id:uid,id,data:{},deleted:true,updated_at:new Date(ts).toISOString()})));
+  if(body.length){await rest("POST","chats?on_conflict=user_id,id",body,{Prefer:"resolution=merge-duplicates,return=minimal"});push.forEach(c=>{c.s=c.u;});if(tombs.length)S.tombS=Math.max(...tombs.map(t=>t[1]));}
+  const srows=await rest("GET","settings?select=data,updated_at,keys_blob,salt,keys_at&limit=1");const sr=srows&&srows[0];
+  if(sr){
+   mergeProjects((sr.data||{}).projects);
+   const ru=Date.parse(sr.updated_at);
+   if(ru>(S.setU||0)){SKEYS.forEach(k=>{if(k!=="projects"&&sr.data&&sr.data[k]!==undefined)S[k]=sr.data[k];});S.setU=ru;S.setS=ru;applyTheme();changed=true;}
+   S.remoteKeys=sr.keys_blob?{blob:sr.keys_blob,salt:sr.salt,at:Date.parse(sr.keys_at||sr.updated_at)}:null;
+  }
+  if(!sr||(S.setU||0)>(S.setS||0)){
+   if(!S.setU)S.setU=Date.now();
+   const o={};SKEYS.forEach(k=>o[k]=S[k]);
+   await rest("POST","settings?on_conflict=user_id",[{user_id:uid,data:o,updated_at:new Date(S.setU).toISOString()}],{Prefer:"resolution=merge-duplicates,return=minimal"});S.setS=S.setU;
+  }
+  lastSync=Date.now();syncErr="";
+  try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}
+  setSync("ok");
+  if(changed&&!abort)renderAll();
+  if(S.remoteKeys&&!ORDER.some(hasKey)&&manual!==false)toast("Your account has saved API keys. Open Settings > Account and enter your passphrase to unlock them.",9000);
+ }catch(e){syncErr=e.message;setSync("error",e.message==="offline"?"Offline - will retry":e.message);if(manual&&e.message!=="offline")toast(e.message,7000);}
+ finally{syncing=false;if($("modal").style.display==="flex")renderAcct();}
+}
+const b64=u=>btoa(String.fromCharCode.apply(null,Array.from(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
+async function encKeys(pass,obj){
+ if(!window.crypto||!crypto.subtle)throw new Error("This browser can't encrypt here. Use Chrome, Edge or Firefox.");
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveKey(pass,salt);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(obj))));
+ const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return {blob:b64(all),salt:b64(salt)};
+}
+async function decKeys(pass,blob,saltB64){const all=unb64(blob),k=await deriveKey(pass,unb64(saltB64));const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:all.slice(0,12)},k,all.slice(12));return JSON.parse(new TextDecoder().decode(pt));}
+async function saveKeysRemote(){
+ if(!PASS)throw new Error("Enter a passphrase first");
+ const keys={};ORDER.forEach(k=>{if(S.keys[k])keys[k]=S.keys[k];});
+ const e=await encKeys(PASS,keys),at=Date.now();
+ await rest("POST","settings?on_conflict=user_id",[{user_id:S.sess.user.id,keys_blob:e.blob,salt:e.salt,keys_at:new Date(at).toISOString()}],{Prefer:"resolution=merge-duplicates,return=minimal"});
+ S.keysS=at;S.remoteKeys={blob:e.blob,salt:e.salt,at};save();
+}
+async function unlockKeys(){
+ if(!S.remoteKeys)throw new Error("No saved keys in your account yet");
+ let k;try{k=await decKeys(PASS,S.remoteKeys.blob,S.remoteKeys.salt);}catch(e){PASS="";throw new Error("Wrong passphrase");}
+ Object.assign(S.keys,k);S.keysS=S.remoteKeys.at;save();renderAll();checkModels(false);toast("Keys unlocked on this device.");renderAcct();
+}
+function renderAcct(){
+ const nm=S.sess?S.sess.user.email:"Sign in",av=S.sess?S.sess.user.email[0].toUpperCase():"\u263A";
+ $("avatar").textContent=av;$("acctName").textContent=nm;$("acctSub").textContent=S.sess?"Synced account":(sbOn()?"Sync your chats":"Local only");
+ $("signoutBtn").style.display=S.sess?"block":"none";$("syncBtn").style.display=S.sess?"block":"none";setSync(syncing?"syncing":syncErr?"error":"ok");
+ const el=$("acctBody");if(!el)return;let h="";
+ if(!sbOn()){
+  h='<p>Sync your chats to every device with a free <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> project (about 3 minutes):</p><ol class="hint" style="padding-left:18px"><li>Create a project at supabase.com.</li><li>Open <b>SQL Editor</b>, paste the setup SQL below and run it.</li><li>Open <b>Project Settings &gt; API</b> and copy the Project URL and the <b>anon public</b> key.</li><li>Paste them here. In <b>Authentication &gt; Providers &gt; Email</b> you can turn off "Confirm email" for instant sign-up.</li></ol>'
+  +'<label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"><label>Anon public key</label><input id="sbAnon" placeholder="eyJ..."><div style="margin-top:10px"><button class="pri" data-a="sbsave">Connect</button></div>'
+  +'<details style="margin-top:12px"><summary>Setup SQL</summary><pre class="sql">'+esc(SQL)+'</pre><button data-a="copysql">Copy SQL</button></details>';
+ }else if(!S.sess){
+  h='<p class="hint">Connected to '+esc(S.sb.url)+'</p><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-a="signin">Sign in</button><button data-a="signup">Create account</button><button class="ghost" data-a="forgot">Forgot password</button></div><p style="margin-top:14px"><button class="ghost" data-a="sbreset">Use a different Supabase project</button></p>';
+ }else{
+  h='<p><b>'+esc(S.sess.user.email)+'</b><br><span class="hint">'+(syncErr?"Sync problem: "+esc(syncErr):lastSync?"Last synced "+new Date(lastSync).toLocaleTimeString():"Not synced yet")+'</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-a="syncnow">Sync now</button><button data-a="signout">Sign out</button></div>'
+  +'<h4 style="margin:20px 0 4px">API keys on all devices</h4><p class="hint">Keys are encrypted in your browser with your passphrase before upload. The passphrase is never stored; you enter it on each device. If you forget it, the saved keys cannot be recovered, but you can paste new ones.</p>'
+  +'<input id="passIn" type="password" placeholder="Passphrase (8+ characters)" autocomplete="off" value="'+escA(PASS)+'"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button data-a="savekeys">Save my keys to account</button>'+(S.remoteKeys?'<button data-a="unlock">Unlock keys from account</button>':"")+'</div><p class="hint">'+(S.remoteKeys?"Encrypted keys saved "+new Date(S.remoteKeys.at).toLocaleString():"No keys saved to your account yet.")+'</p>';
+ }
+ el.innerHTML=h;
+}
+$("acctBody").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||!b.dataset.a)return;const a=b.dataset.a,v=id=>$(id)?$(id).value.trim():"";
+ try{
+  if(a==="sbsave"){const url=v("sbUrl").replace(/\/+$/,""),anon=v("sbAnon");if(!/^https?:\/\/.+/.test(url))throw new Error("Enter the Project URL, like https://xxxx.supabase.co");if(anon.length<20)throw new Error("Paste the anon public key");S.sb={url,anon};save();renderAcct();}
+  else if(a==="signin"){await signIn(v("em"),$("pw").value);renderAll();sync(true);}
+  else if(a==="signup"){const r=await signUp(v("em"),$("pw").value);if(r==="in"){renderAll();sync(true);}else toast("Account created. Check your email to confirm it, then sign in.",9000);}
+  else if(a==="forgot"){if(!v("em"))throw new Error("Enter your email first");await authJson(await sbAuth("recover",{email:v("em")}));toast("If that email has an account, a reset link was sent.",7000);}
+  else if(a==="signout"){await signOut();}
+  else if(a==="syncnow"){await sync(true);}
+  else if(a==="savekeys"){PASS=$("passIn").value;if(PASS.length<8)throw new Error("Use a passphrase of at least 8 characters");await saveKeysRemote();toast("Keys saved to your account (encrypted).");renderAcct();}
+  else if(a==="unlock"){PASS=$("passIn").value;await unlockKeys();}
+  else if(a==="sbreset"){if(confirm("Disconnect from this Supabase project?")){S.sb=null;S.sess=null;save();renderAcct();}}
+  else if(a==="copysql"){navigator.clipboard.writeText(SQL);toast("SQL copied");}
+ }catch(err){toast(err.message,8000);}
+});
+$("acct").onclick=e=>{e.stopPropagation();const m=$("acctMenu");m.style.display=m.style.display==="block"?"none":"block";};
+$("acctSettings").onclick=()=>openSettings("account");
+$("usageBtn").onclick=()=>openSettings("usage");
+$("syncBtn").onclick=()=>sync(true);
+$("signoutBtn").onclick=()=>signOut();
+$("sync").onclick=()=>openSettings("account");
+$("ctitle").onclick=()=>{const c=chat();if(!c||!c.msgs.length)return;const n=prompt("Rename chat",c.title);if(n){c.title=n;save();renderAll();}};
+document.addEventListener("click",()=>{$("ctx").style.display="none";$("acctMenu").style.display="none";});
+// ================= Start =================
+applyTheme();
+if(!S.chats.length)newChat();else{if(!chat())S.cur=S.chats[0].id;renderAll();}
+setInterval(renderBars,30000);
+renderAcct();
+if(S.sess)sync(false);
+setInterval(()=>{if(S.sess&&!document.hidden)sync(false);},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.sess)sync(false);});
+if(ORDER.some(hasKey))checkModels(false);
+
+
+</script></body></html>
