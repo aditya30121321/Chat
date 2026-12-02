@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free &amp; Open-Source AI Models Guide</title>
+<style>
+:root{--bg:#0f1220;--card:#181c30;--ink:#e8ebf7;--mute:#9aa3c2;--acc:#6ea8ff;--ok:#5fd39a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1000px;margin:auto;padding:24px}
+h1{font-size:2rem;margin:.2em 0}h2{margin-top:2em;border-bottom:1px solid #2b3150;padding-bottom:.3em}
+.sub{color:var(--mute)}
+.note{background:#1d2440;border-left:4px solid var(--acc);padding:12px 16px;border-radius:8px;margin:16px 0}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3150;background:var(--card);color:var(--ink);font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border-radius:12px;padding:16px;border:1px solid #242a47}
+.card h3{margin:0 0 4px}.tag{display:inline-block;font-size:.75rem;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:1px 8px;margin-bottom:8px}
+.card p{margin:.4em 0;color:var(--mute);font-size:.92rem}.card b{color:var(--ink)}
+a{color:var(--acc)}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;border-bottom:1px solid #2b3150;text-align:left}
+pre{background:#0a0d1a;padding:14px;border-radius:10px;overflow:auto}
+footer{margin:3em 0 1em;color:var(--mute);font-size:.85rem}
+</style></head><body><div class="wrap">
+<h1>Free &amp; Open-Source AI Models Guide</h1>
+<div class="sub">Models you can download and run with no credits, no subscription, and no usage cap.</div>
+<div class="note"><b>Honest note:</b> "Unlimited" here means <i>you run the model yourself</i>. There is no token or credit meter, but your own computer sets the speed and model size. Hosted services (ChatGPT, Gemini, Claude) always have limits. Licenses differ, so check each one before commercial use.</div>
+<h2>1. Open models</h2>
+<input id="q" placeholder="Search models (e.g. coding, reasoning, small, Apache)...">
+<div class="grid" id="models"></div>
+<h2>2. Apps to run them</h2>
+<table><tr><th>Tool</th><th>What it does</th><th>Platforms</th></tr><tbody id="tools"></tbody></table>
+<h2>3. Quick start (about 5 minutes)</h2>
+<ol><li>Install <a href="https://ollama.com">Ollama</a> (or LM Studio if you prefer a window with buttons).</li>
+<li>Open a terminal and run a model:<pre>ollama run llama3.2</pre></li>
+<li>Chat in the terminal, or add <a href="https://openwebui.com">Open WebUI</a> for a browser interface.</li>
+<li>To use it "anywhere", run it on a home PC or server and open its web UI from your phone or laptop over a private VPN such as Tailscale. Avoid exposing it directly to the internet.</li></ol>
+<h2>4. What your hardware can run</h2>
+<table><tr><th>Memory</th><th>Realistic model size</th><th>Good for</th></tr>
+<tr><td>8 GB RAM, no GPU</td><td>1-3B parameters</td><td>Simple Q&amp;A, summaries (slow)</td></tr>
+<tr><td>16 GB RAM or 8 GB GPU</td><td>7-9B (quantized)</td><td>Everyday chat, drafting, light coding</td></tr>
+<tr><td>32 GB+ RAM or 16-24 GB GPU</td><td>14-32B</td><td>Stronger reasoning and coding</td></tr>
+<tr><td>64 GB+ / multi-GPU</td><td>70B+</td><td>Near top-tier open quality</td></tr></table>
+<p class="sub">Apple Silicon Macs with 16 GB+ unified memory work especially well.</p>
+<h2>5. Other free options</h2>
+<ul><li><b>Hugging Face Spaces</b>: try many open models in the browser, with usage queues.</li>
+<li><b>Provider free tiers</b>: Google AI Studio and others offer limited free API use; limits change, so check current pricing.</li></ul>
+<footer>Compiled from general knowledge. Model versions change often, so confirm the latest releases and licenses on each linked site. For student or staff data, use only district-approved tools or local models that keep data on your own machine.</footer>
+</div>
+<script>
+const models=[["Llama", "Meta", "General chat, coding, multilingual", "Community license (free; limits for very large companies)", "https://www.llama.com", "Small (1-3B) sizes run on laptops"], ["Mistral / Mixtral", "Mistral AI", "Fast general chat, coding", "Apache 2.0 on many models", "https://mistral.ai", "7B runs on 8-16 GB RAM"], ["Qwen", "Alibaba", "Multilingual, coding, math, vision", "Apache 2.0 on many sizes", "https://qwenlm.github.io", "Sizes from 0.5B to very large"], ["DeepSeek", "DeepSeek", "Reasoning, coding", "MIT on many releases", "https://www.deepseek.com", "Distilled small versions run locally; full models need servers"], ["Gemma", "Google", "Lightweight chat, vision", "Gemma terms (free use, with usage policy)", "https://ai.google.dev/gemma", "Small sizes suit laptops"], ["Phi", "Microsoft", "Small, efficient reasoning", "MIT on many releases", "https://azure.microsoft.com/en-us/products/phi", "Runs on modest hardware"], ["gpt-oss", "OpenAI", "Reasoning, agents", "Apache 2.0", "https://openai.com", "Smaller variant needs a high-end GPU or large RAM"], ["OLMo", "Allen Institute (Ai2)", "Fully open research model (data and code open)", "Apache 2.0", "https://allenai.org/olmo", "Small sizes run locally"]], tools=[["Ollama", "Command-line and API runner; one command downloads and runs a model.", "https://ollama.com", "Mac, Windows, Linux"], ["LM Studio", "Friendly desktop app with model browser and chat.", "https://lmstudio.ai", "Mac, Windows, Linux"], ["Jan", "Open-source offline ChatGPT-style desktop app.", "https://jan.ai", "Mac, Windows, Linux"], ["GPT4All", "Private local chat app, no GPU required.", "https://gpt4all.io", "Mac, Windows, Linux"], ["Open WebUI", "Browser chat interface on top of Ollama; reachable from any device on your network.", "https://openwebui.com", "Self-hosted"], ["llama.cpp", "Core engine many apps use; maximum control and efficiency.", "https://github.com/ggml-org/llama.cpp", "Everywhere"], ["Hugging Face", "The main hub to find and download open models.", "https://huggingface.co/models", "Web"]];
+const mEl=document.getElementById('models');
+function render(f){const r=models.filter(m=>m.join(' ').toLowerCase().includes(f.toLowerCase()));mEl.innerHTML=r.map(m=>`<div class="card"><span class="tag">Open weights</span><h3>${m[0]}</h3><p><b>By:</b> ${m[1]}</p><p><b>Best for:</b> ${m[2]}</p><p><b>License:</b> ${m[3]}</p><p><b>Hardware:</b> ${m[5]}</p><p><a href="${m[4]}" target="_blank" rel="noopener">Official site</a></p></div>`).join('')||'<p class="sub">No matches.</p>'}
+render('');document.getElementById('q').addEventListener('input',e=>render(e.target.value));
+document.getElementById('tools').innerHTML=tools.map(t=>`<tr><td><a href="${t[2]}" target="_blank" rel="noopener">${t[0]}</a></td><td>${t[1]}</td><td>${t[3]}</td></tr>`).join('');
+</script></body></html>
